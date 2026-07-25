@@ -1,0 +1,3 @@
+# データ取得・HTML パースは Python 標準ライブラリ (urllib, html.parser) のみで動作します。
+# 以下は PDF 出力を使う場合にのみ必要です。
+reportlab>=4.0
