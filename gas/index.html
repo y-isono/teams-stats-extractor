@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: "Hiragino Sans", "Arial Unicode MS", sans-serif; margin: 0; padding: 8px; }
+  .tabs { margin-bottom: 8px; }
+  .tabs button {
+    font-size: 14px; padding: 6px 14px; margin-right: 6px;
+    border: 1px solid #2c3e50; border-radius: 6px;
+    background: #fff; cursor: pointer;
+  }
+  .tabs button.active { background: #2c3e50; color: #fff; }
+  #loading { font-size: 13px; color: #666; margin: 8px 0; display: none; }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <button id="btn2026" onclick="switchYear('2026')">2026</button>
+    <button id="btn2025" onclick="switchYear('2025')">2025</button>
+  </div>
+  <div id="loading">読み込み中...</div>
+  <div id="graph"><?!= initialGraph ?></div>
+
+  <script>
+    var current = '<?= initialYear ?>';
+    setActive(current);
+
+    function switchYear(year) {
+      if (year === current) return;
+      document.getElementById('loading').style.display = 'block';
+      setActive(year);
+      google.script.run
+        .withSuccessHandler(function(htmlStr) {
+          var box = document.getElementById('graph');
+          box.innerHTML = htmlStr;
+          runScripts(box);              // 差し替えた <script> を実行し直す
+          current = year;
+          document.getElementById('loading').style.display = 'none';
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('loading').textContent = '読み込みに失敗しました: ' + err;
+        })
+        .getGraph(year);
+    }
+
+    function setActive(year) {
+      document.getElementById('btn2025').classList.toggle('active', year === '2025');
+      document.getElementById('btn2026').classList.toggle('active', year === '2026');
+    }
+
+    // innerHTML で挿入した <script> はそのままだと実行されないので、
+    // 新しい <script> 要素を作り直して実行する (Plotly の描画コードを走らせるため)
+    function runScripts(container) {
+      var scripts = container.querySelectorAll('script');
+      scripts.forEach(function(old) {
+        var s = document.createElement('script');
+        if (old.src) {
+          s.src = old.src;
+        } else {
+          s.textContent = old.textContent;
+        }
+        document.body.appendChild(s);
+      });
+    }
+  </script>
+</body>
+</html>

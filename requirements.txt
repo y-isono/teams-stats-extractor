@@ -1,3 +1,9 @@
 # データ取得・HTML パースは Python 標準ライブラリ (urllib, html.parser) のみで動作します。
-# 以下は PDF 出力を使う場合にのみ必要です。
-reportlab>=4.0
+#   - teams_stats.py (年度別+通算の CSV/PDF)
+#   - fetch_games.py (全試合・全選手の打者成績 CSV) … 標準ライブラリのみ
+#
+# 以下は用途に応じて必要です。
+reportlab>=4.0    # teams_stats.py の PDF 出力
+matplotlib>=3.7   # plot_monthly_ops.py の PNG グラフ描画
+plotly>=5.0       # plot_monthly_ops.py の HTML グラフ描画 (ホバー対応)
+
